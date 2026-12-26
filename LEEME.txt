@@ -1,0 +1,24 @@
+FREECAM - guía de instalación
+
+PASO 1: descargar los programas
+En GitHub, pestaña Actions > la última ejecución en verde > Artifacts:
+Freecam-windows (el .exe) y Freecam-ipa (la app del iPhone).
+
+PC (Windows)
+1. Instalá OBS Studio (trae el driver "OBS Virtual Camera"). No hace falta dejarlo abierto.
+2. Descomprimí Freecam-windows y abrí Freecam.exe. No hace falta Python.
+   Si Windows avisa que es de un editor desconocido: Más información > Ejecutar de todas formas.
+   Si el firewall pregunta, permití el acceso en redes privadas.
+
+iPhone
+1. En la PC instalá Sideloadly (sideloadly.io), conectá el iPhone por cable,
+   arrastrá Freecam.ipa e ingresá tu Apple ID.
+2. En el iPhone: activá Ajustes > Privacidad y seguridad > Modo de desarrollador,
+   y confiá en tu Apple ID en Ajustes > General > VPN y gestión de dispositivos.
+Con Apple ID gratis la app vence a los 7 días: se reinstala con Sideloadly.
+
+USO
+iPhone y PC en el mismo WiFi. Abrí Freecam en el iPhone, copiá IP y PIN en la PC
+y tocá Conectar. En Zoom, Meet, Discord, etc. elegí "OBS Virtual Camera".
+La app del iPhone tiene que quedar abierta y en pantalla.
+El video viaja sin cifrar: usalo en tu red, no en WiFi públicos.

@@ -1,0 +1,38 @@
+name: Compilar IPA
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Compilar sin firma
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project Freecam.xcodeproj -scheme Freecam -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/Freecam.app Payload/
+          zip -r Freecam.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Freecam-ipa
+          path: ios/Freecam.ipa
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Crear el .exe
+        working-directory: windows
+        run: |
+          python -m pip install -r requirements.txt pyinstaller
+          python -m PyInstaller --onefile --windowed --name Freecam --collect-all pyvirtualcam freecam.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Freecam-windows
+          path: windows/dist/Freecam.exe
