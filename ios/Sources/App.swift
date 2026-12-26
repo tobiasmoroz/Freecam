@@ -15,9 +15,20 @@ struct ContentView: View {
             Preview(session: server.session).ignoresSafeArea()
             VStack(spacing: 6) {
                 Text("IP: \(server.address)").font(.title3.bold())
-                Text("PIN: \(server.pin)").font(.title3.monospacedDigit())
+                HStack {
+                    Text("Usuario")
+                    TextField("usuario", text: $server.user)
+                }
+                HStack {
+                    Text("Contraseña")
+                    TextField("contraseña", text: $server.password)
+                }
                 Text(server.status).font(.footnote)
             }
+            .textFieldStyle(.roundedBorder)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .submitLabel(.done)
             .padding()
             .frame(maxWidth: .infinity)
             .background(.ultraThinMaterial)

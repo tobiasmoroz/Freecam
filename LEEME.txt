@@ -18,7 +18,11 @@ iPhone
 Con Apple ID gratis la app vence a los 7 días: se reinstala con Sideloadly.
 
 USO
-iPhone y PC en el mismo WiFi. Abrí Freecam en el iPhone, copiá IP y PIN en la PC
-y tocá Conectar. En Zoom, Meet, Discord, etc. elegí "OBS Virtual Camera".
+iPhone y PC en el mismo WiFi. Abrí Freecam en el iPhone: ahí ves y cambiás el usuario
+y la contraseña. Aceptá el permiso de "red local". En la PC, el programa busca solo
+el iPhone; poné el mismo usuario y contraseña y tocá Conectar.
+Si no lo encuentra, aparece un campo para escribir la IP que muestra el iPhone.
+En Zoom, Meet, Discord, etc. elegí "OBS Virtual Camera".
 La app del iPhone tiene que quedar abierta y en pantalla.
 El video viaja sin cifrar: usalo en tu red, no en WiFi públicos.
+"Recordar" guarda la contraseña sin cifrar en tu PC.

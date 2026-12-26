@@ -1,4 +1,5 @@
 import AVFoundation
+import CryptoKit
 import CoreImage
 import Network
 import UIKit
@@ -7,7 +8,18 @@ import UIKit
 final class CameraServer: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBufferDelegate {
     @Published var address = "-"
     @Published var status = "Esperando a la PC"
-    let pin = String(format: "%06d", Int.random(in: 0...999_999))
+    @Published var user = UserDefaults.standard.string(forKey: "user") ?? "freecam" {
+        didSet { UserDefaults.standard.set(user, forKey: "user") }
+    }
+    @Published var password = UserDefaults.standard.string(forKey: "password") ?? CameraServer.newPassword() {
+        didSet { UserDefaults.standard.set(password, forKey: "password") }
+    }
+
+    private static func newPassword() -> String {
+        let p = String(format: "%06d", Int.random(in: 0...999_999))
+        UserDefaults.standard.set(p, forKey: "password")
+        return p
+    }
     let session = AVCaptureSession()
 
     private let q = DispatchQueue(label: "freecam")
@@ -175,8 +187,15 @@ final class CameraServer: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
         l.newConnectionHandler = { [weak self] c in
             guard let self else { return }
             c.start(queue: self.q)
-            self.read(c, buffer: Data())
+            // Saludo: identifica la app y entrega un número de un solo uso para la contraseña.
+            let nonce = UUID().uuidString
+            let hello = ["app": "freecam", "name": UIDevice.current.name, "nonce": nonce]
+            if let json = try? JSONSerialization.data(withJSONObject: hello) {
+                c.send(content: self.packet("H", json), completion: .idempotent)
+            }
+            self.read(c, nonce: nonce, buffer: Data())
         }
+        l.service = NWListener.Service(name: UIDevice.current.name, type: "_freecam._tcp")
         l.stateUpdateHandler = { [weak self] state in
             if case .failed = state {
                 l.cancel()
@@ -188,7 +207,7 @@ final class CameraServer: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
         listener = l
     }
 
-    private func read(_ c: NWConnection, buffer: Data) {
+    private func read(_ c: NWConnection, nonce: String, buffer: Data) {
         c.receive(minimumIncompleteLength: 1, maximumLength: 4096) { [weak self] data, _, done, error in
             guard let self else { return }
             var buf = buffer
@@ -199,13 +218,15 @@ final class CameraServer: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
                 guard let m = (try? JSONSerialization.jsonObject(with: line)) as? [String: Any] else { continue }
                 if c === self.client {
                     self.handle(m)
-                } else if m["pin"] as? String == self.pin {
+                } else if self.valid(m, nonce: nonce) {
                     self.client?.cancel()
                     self.client = c
                     self.sending = false
                     self.sendInfo()
                     self.show("PC conectada")
                 } else {
+                    c.send(content: self.packet("E", Data("Usuario o contraseña incorrectos".utf8)),
+                           completion: .idempotent)
                     self.q.asyncAfter(deadline: .now() + 2) { c.cancel() }
                     return
                 }
@@ -218,8 +239,17 @@ final class CameraServer: NSObject, ObservableObject, AVCaptureVideoDataOutputSa
                 }
                 return
             }
-            self.read(c, buffer: buf)
+            self.read(c, nonce: nonce, buffer: buf)
         }
+    }
+
+    private func valid(_ m: [String: Any], nonce: String) -> Bool {
+        let name = UserDefaults.standard.string(forKey: "user") ?? "freecam"
+        let secret = UserDefaults.standard.string(forKey: "password") ?? ""
+        guard !secret.isEmpty, m["user"] as? String == name, let auth = m["auth"] as? String else { return false }
+        let mac = HMAC<SHA256>.authenticationCode(for: Data("\(nonce):\(name)".utf8),
+                                                  using: SymmetricKey(data: Data(secret.utf8)))
+        return mac.map { String(format: "%02x", $0) }.joined() == auth
     }
 
     private func packet(_ type: Character, _ payload: Data) -> Data {

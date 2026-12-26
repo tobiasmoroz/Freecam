@@ -12,6 +12,7 @@ targets:
       properties:
         CFBundleDisplayName: Freecam
         UILaunchScreen: {}
+        NSBonjourServices: [_freecam._tcp]
         NSCameraUsageDescription: Se usa la cámara para enviar video a tu PC.
         NSLocalNetworkUsageDescription: Se usa la red local para conectar con tu PC.
         UISupportedInterfaceOrientations:
